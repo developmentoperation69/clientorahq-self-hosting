@@ -6,7 +6,6 @@ WORKDIR /app
 RUN corepack enable
 
 COPY app/package.json app/pnpm-lock.yaml ./
-
 COPY app/pnpm-workspace.yaml ./
 
 RUN pnpm install --frozen-lockfile
@@ -29,7 +28,17 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build
 
 
-# Stage 3: Production runner
+# Stage 3: Database migration
+FROM deps AS migrate
+
+WORKDIR /app
+
+COPY app/lib ./lib
+
+CMD ["pnpm", "db:migrate"]
+
+
+# Stage 4: Production runner
 FROM node:22-alpine AS runner
 
 WORKDIR /app

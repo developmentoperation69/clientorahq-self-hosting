@@ -27,5 +27,8 @@
     "tailwindcss": "4.0.0-beta.4",
     "typescript": "^5.7.2",
     "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
   }
 }
