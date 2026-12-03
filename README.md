@@ -102,30 +102,64 @@ Note: `.env`, SSL certificates, and backup files are excluded from Git where con
 
 ## 5. Server Requirements
 
-Recommended environment:
+Recommended Server Environment:
 
-- Ubuntu 22.04 or later
+- Operating System: Ubuntu 24.04 LTS
+- CPU: Minimum 2 vCPU
+- RAM: Minimum 4 GB
+- Storage: Minimum 25 GB recommended
 - Git
 - Docker Engine
 - Docker Compose plugin
-- OpenSSL
 - Internet connection
 - Ports 80 and 443 available
 
-## 6. Install Docker on Ubuntu
 
-Update package information:
+## 6. Fresh Ubuntu 24.04 Server Setup
+
+Connect to your Ubuntu server:
+
+```bash
+ssh <your-user>@<server-public-ip>
+```
+
+Update the server:
 
 ```bash
 sudo apt update
 sudo apt upgrade -y
 ```
 
-Install required packages:
+Install required utilities:
 
 ```bash
 sudo apt install -y ca-certificates curl git openssl
 ```
+
+Verify Ubuntu version:
+
+```bash
+lsb_release -a
+```
+
+Check available CPU and memory:
+
+```bash
+nproc
+free -h
+df -h /
+```
+
+Ensure that the server meets the recommended minimum requirements:
+
+- Ubuntu 24.04 LTS
+- 2 vCPU
+- 4 GB RAM
+
+Continue with Docker installation and application deployment.
+
+
+## 7. Install Docker on Ubuntu
 
 Install Docker using the official convenience script:
 
@@ -134,22 +168,29 @@ curl -fsSL https://get.docker.com -o get-docker.sh
 sudo sh get-docker.sh
 ```
 
-Verify Docker:
+Verify Docker installation:
 
 ```bash
 sudo docker --version
 sudo docker compose version
 ```
 
-Optional: allow your user to run Docker without sudo:
+Allow your user to run Docker without sudo:
 
 ```bash
 sudo usermod -aG docker $USER
 ```
 
-Log out and log back in for group membership to take effect.
+Log out and log back in for the group membership to take effect.
 
-## 7. Clone the Repository
+Verify Docker access:
+
+```bash
+docker ps
+docker compose version
+```
+
+## 8. Clone the Repository
 
 Clone the project:
 
@@ -162,8 +203,7 @@ Move into the project directory:
 ```bash
 cd clientorahq-self-hosting
 ```
-
-## 8. Configure Environment Variables
+## 9. Configure Environment Variables
 
 Create the environment file:
 
@@ -199,40 +239,22 @@ Secure the file:
 chmod 600 .env
 ```
 
-## 9. Configure SSL Certificates
+## 10. Configure SSL Certificates
 
-Create the certificate directory:
+This project supports two HTTPS certificate methods:
+
+- **mkcert:** For local development and testing.
+- **Certbot:** For a real public domain in production.
+
+### Option A: Local HTTPS using mkcert
+
+Install required packages:
 
 ```bash
-mkdir -p nginx/certs
-```
+sudo apt update
+sudo apt install -y libnss3-tools curl
 
-For local testing, generate a self-signed certificate:
-
-```bash
-openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
--keyout nginx/certs/localhost-key.pem \
--out nginx/certs/localhost.pem \
--subj "/CN=localhost"
-```
-
-The Nginx configuration expects:
-
-```text
-nginx/certs/localhost.pem
-nginx/certs/localhost-key.pem
-```
-
-For a public production server:
-
-- Configure your actual domain in Nginx.
-- Obtain a trusted TLS certificate.
-- Update certificate paths in the Nginx configuration.
-- Configure DNS to point to your server.
-
-A self-signed certificate is suitable for local testing but is not trusted by browsers for normal public production use.
-
-## 10. Check Docker Compose Configuration
+## 11. Check Docker Compose Configuration
 
 Validate the Compose configuration:
 
@@ -254,7 +276,7 @@ app
 nginx
 ```
 
-## 11. Deploy the Application
+## 12. Deploy the Application
 
 Build and start the services:
 
@@ -280,7 +302,7 @@ View all service logs:
 docker compose logs
 ```
 
-## 12. Verify Deployment
+## 13. Verify Deployment
 
 Check HTTPS response:
 
@@ -314,7 +336,7 @@ Expected result:
 - HTTP requests redirect to HTTPS.
 - HTTPS requests reach the application.
 
-## 13. Nginx Reverse Proxy
+## 14. Nginx Reverse Proxy
 
 Nginx acts as a reverse proxy between the user and the Next.js application.
 
@@ -329,7 +351,7 @@ Responsibilities:
 
 The application is exposed internally through Docker Compose, while Nginx handles external web traffic.
 
-## 14. Database Backup Automation
+## 15. Database Backup Automation
 
 The project includes a Bash backup script.
 
@@ -360,7 +382,7 @@ Check backup logs:
 cat backups/logs/backup.log
 ```
 
-## 15. Database Restore Testing
+## 16. Database Restore Testing
 
 The restore script tests database recovery using a separate database named `appdb_restore_test`.
 
@@ -385,7 +407,7 @@ cat backups/logs/restore.log
 
 Important: This restore test does not overwrite the production `appdb` database.
 
-## 16. Update Application
+## 17. Update Application
 
 Before updating, ensure that a recent database backup exists.
 
@@ -425,7 +447,7 @@ Verify the application:
 curl -k -I https://localhost
 ```
 
-## 17. Application Rollback
+## 18. Application Rollback
 
 If a new application deployment fails, identify the previous working Git commit.
 
@@ -467,7 +489,7 @@ Important:
 - Database backups should be available before risky updates.
 - Do not use `docker compose down -v` during routine deployment or rollback because it can remove the PostgreSQL volume.
 
-## 18. Persistent Database Storage
+## 19. Persistent Database Storage
 
 PostgreSQL data is stored in the named Docker volume:
 
@@ -491,7 +513,7 @@ docker volume inspect clientorahq-self-hosting_postgres_data
 
 Never remove the database volume during normal application updates.
 
-## 19. Security Best Practices
+## 20. Security Best Practices
 
 - Keep database credentials private.
 - Use strong database passwords.
@@ -504,7 +526,7 @@ Never remove the database volume during normal application updates.
 - Verify application health after updates.
 - Test database restoration regularly.
 
-## 20. Troubleshooting
+## 21. Troubleshooting
 
 ### Check container status
 
@@ -550,13 +572,13 @@ If another service is using these ports, investigate it before changing or stopp
 docker compose restart
 ```
 
-## 21. GitHub Repository
+## 22. GitHub Repository
 
 Repository:
 
 https://github.com/developmentoperation69/clientorahq-self-hosting
 
-## 22. Project Information
+## 23. Project Information
 
 **Project:** ClientoraHQ Self-Hosting Kit
 
