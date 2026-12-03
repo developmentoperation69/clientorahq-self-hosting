@@ -12,6 +12,11 @@ export default async function Home() {
         <h1 className="text-2xl font-bold mb-4 text-center text-gray-100">
           Postgres Starter
         </h1>
+
+        <p className="text-center text-green-400 text-sm mb-4">
+          ClientoraHQ Self-Hosting - Version 2
+        </p>
+
         <TodoList initialTodos={todos} />
       </main>
     </div>
