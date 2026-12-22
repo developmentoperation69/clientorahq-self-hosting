@@ -1,0 +1,72 @@
+name: Release Pipeline
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  release:
+    name: Build and Publish Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan for secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish application image
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+          VERSION: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          docker buildx build \
+            --target runner \
+            --tag "$IMAGE:$VERSION" \
+            --tag "$IMAGE:${SHA::7}" \
+            --push \
+            .
+
+      - name: Build and publish migration image
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}-migrate
+          VERSION: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          docker buildx build \
+            --target migrate \
+            --tag "$IMAGE:$VERSION" \
+            --tag "$IMAGE:${SHA::7}" \
+            --push \
+            .
+
+      - name: Release summary
+        env:
+          VERSION: ${{ github.ref_name }}
+          IMAGE: ghcr.io/${{ github.repository }}
+        run: |
+          echo "Release: $VERSION"
+          echo "Application: $IMAGE:$VERSION"
+          echo "Migration: ghcr.io/${GITHUB_REPOSITORY}-migrate:$VERSION"
+          echo "Commit: $GITHUB_SHA"
