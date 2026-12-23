@@ -14,7 +14,7 @@ export default async function Home() {
         </h1>
 
         <p className="text-center text-green-400 text-sm mb-4">
-          ClientoraHQ Self-Hosting - Version 2
+          ClientoraHQ Self-Hosting - Release v1.1.0
         </p>
 
         <TodoList initialTodos={todos} />
